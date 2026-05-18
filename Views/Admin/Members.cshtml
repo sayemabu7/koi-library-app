@@ -1,0 +1,120 @@
+@model IReadOnlyList<LibraryManagementSystem.Models.ApplicationUser>
+@{
+    ViewData["Title"] = "Manage Members";
+    var moderatorIds = ViewBag.ModeratorIds as HashSet<string> ?? new HashSet<string>();
+}
+
+<div class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-users"></i> Library Members</h1>
+        <p>Manage registered library members and moderator access</p>
+    </div>
+</div>
+
+<div class="container page-content">
+    <div class="results-info">
+        <span><i class="fas fa-user"></i> @Model.Count total members</span>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-state">
+            <i class="fas fa-users-slash"></i>
+            <h3>No members yet</h3>
+        </div>
+    }
+    else
+    {
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Member Since</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var member in Model)
+                    {
+                        var isMod = moderatorIds.Contains(member.Id);
+                        <tr>
+                            <td>
+                                <div class="member-name-cell">
+                                    <div class="member-avatar-sm"><i class="fas fa-user"></i></div>
+                                    <span>@member.FullName</span>
+                                </div>
+                            </td>
+                            <td>@member.Email</td>
+                            <td>@(member.PhoneNumber ?? "–")</td>
+                            <td>@member.MembershipDate.ToString("dd MMM yyyy")</td>
+                            <td>
+                                @if (isMod)
+                                {
+                                    <span class="badge-moderator"><i class="fas fa-user-shield"></i> Moderator</span>
+                                }
+                                else
+                                {
+                                    <span style="color:var(--text-muted);font-size:0.85rem;">Member</span>
+                                }
+                            </td>
+                            <td>
+                                <span class="status-badge @(member.IsActive ? "status-borrowed" : "status-cancelled")">
+                                    @(member.IsActive ? "Active" : "Inactive")
+                                </span>
+                            </td>
+                            <td>
+                                <div style="display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center;">
+                                    <form asp-action="ToggleMemberStatus" method="post" style="display:inline;margin:0;">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@member.Id" />
+                                        <button type="submit" class="btn @(member.IsActive ? "btn-danger" : "btn-primary") btn-xs">
+                                            @(member.IsActive ? "Deactivate" : "Activate")
+                                        </button>
+                                    </form>
+                                    @if (isMod)
+                                    {
+                                        <form asp-action="RemoveModerator" method="post" style="display:inline;margin:0;">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@member.Id" />
+                                            <button type="submit" class="btn btn-outline btn-xs" style="color:#7c3aed;border-color:#7c3aed;" onclick="return confirm('Remove moderator access from @member.FullName?')">
+                                                <i class="fas fa-user-minus"></i> Remove Mod
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <form asp-action="AssignModerator" method="post" style="display:inline;margin:0;">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@member.Id" />
+                                            <button type="submit" class="btn btn-outline btn-xs" style="color:#7c3aed;border-color:#7c3aed;">
+                                                <i class="fas fa-user-shield"></i> Make Mod
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <div class="form-card" style="margin-top:2rem;padding:1.25rem 1.5rem;">
+        <div style="display:flex;gap:0.75rem;align-items:flex-start;">
+            <i class="fas fa-info-circle" style="color:#7c3aed;margin-top:0.15rem;font-size:1.1rem;flex-shrink:0;"></i>
+            <div>
+                <strong style="display:block;margin-bottom:0.25rem;">About Moderator Access</strong>
+                <span style="color:var(--text-muted);font-size:0.875rem;">
+                    Moderators can add, edit and delete books, process borrow returns, and view all transactions.
+                    They cannot access member credentials, library configuration, reports, or admin settings.
+                </span>
+            </div>
+        </div>
+    </div>
+</div>

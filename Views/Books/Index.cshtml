@@ -1,0 +1,137 @@
+@model IEnumerable<LibraryManagementSystem.Models.Book>
+@{
+    ViewData["Title"] = "Browse Books";
+}
+
+<div class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-book"></i> Book Collection</h1>
+        <p>Explore our complete library collection</p>
+    </div>
+</div>
+
+<div class="container page-content">
+    <!-- Search & Filter Bar -->
+    <div class="filter-bar">
+        <form asp-action="Index" method="get" class="filter-form">
+            <div class="filter-search">
+                <i class="fas fa-search"></i>
+                <input type="text" name="search" value="@ViewBag.Search" class="filter-input" placeholder="Search by title, author or ISBN..." />
+            </div>
+            <select name="genre" class="filter-select">
+                <option value="">All Genres</option>
+                @foreach (var genre in (IEnumerable<LibraryManagementSystem.Models.BookGenre>)ViewBag.Genres)
+                {
+                    <option value="@genre" selected="@(ViewBag.Genre == genre.ToString())">@genre</option>
+                }
+            </select>
+            <select name="availability" class="filter-select">
+                <option value="">All Books</option>
+                <option value="available" selected="@(ViewBag.Availability == "available")">Available Now</option>
+                <option value="unavailable" selected="@(ViewBag.Availability == "unavailable")">Currently Borrowed</option>
+            </select>
+            <select name="sort" class="filter-select">
+                <option value="newest" selected="@(ViewBag.Sort == "newest")">Newest First</option>
+                <option value="title_asc" selected="@(ViewBag.Sort == "title_asc")">Title A–Z</option>
+                <option value="title_desc" selected="@(ViewBag.Sort == "title_desc")">Title Z–A</option>
+                <option value="author" selected="@(ViewBag.Sort == "author")">Author</option>
+            </select>
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-filter"></i> Filter</button>
+            <a asp-action="Index" class="btn btn-outline">
+                <i class="fas fa-times"></i> Clear</a>
+        </form>
+
+        @if (User.IsInRole("Admin") || User.IsInRole("Moderator"))
+        {
+            <a asp-action="Create" class="btn btn-success">
+                <i class="fas fa-plus"></i> Add Book</a>
+        }
+    </div>
+
+    <!-- Results count -->
+    <div class="results-info">
+        <span><i class="fas fa-list"></i> @Model.Count() books found</span>
+    </div>
+
+    <!-- Books Grid -->
+    @if (Model.Any())
+    {
+        <div class="books-grid books-grid-lg">
+            @foreach (var book in Model)
+            {
+                <div class="book-card">
+                    <div class="book-cover">
+                        @if (!string.IsNullOrEmpty(book.CoverImageUrl))
+                        {
+                            <img src="@book.CoverImageUrl" alt="@book.Title" loading="lazy" />
+                        }
+                        else
+                        {
+                            <div class="book-cover-placeholder">
+                                <i class="fas fa-book"></i>
+                            </div>
+                        }
+                        <div class="book-badges">
+                            <span class="badge badge-genre">@book.Genre</span>
+                            @if (book.IsAvailable)
+                            {
+                                <span class="badge badge-available">@book.AvailableCopies Available</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-unavailable">Borrowed</span>
+                            }
+                        </div>
+                        @if (book.IsFeatured)
+                        {
+                            <div class="book-featured-mark"><i class="fas fa-star"></i></div>
+                        }
+                    </div>
+                    <div class="book-info">
+                        <h3 class="book-title">@book.Title</h3>
+                        <p class="book-author"><i class="fas fa-pen-nib"></i> @book.Author</p>
+                        @if (book.PublishedYear.HasValue)
+                        {
+                            <p class="book-year"><i class="fas fa-calendar"></i> @book.PublishedYear</p>
+                        }
+                        @if (book.BookReviews != null && book.BookReviews.Any())
+                        {
+                            <div class="book-rating">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    <i class="fas fa-star @(i <= (int)book.AverageRating ? "star-filled" : "star-empty")"></i>
+                                }
+                                <span>(@book.BookReviews.Count)</span>
+                            </div>
+                        }
+                        <div class="book-actions">
+                            <a asp-action="Details" asp-route-id="@book.Id" class="btn btn-primary btn-sm">
+                                <i class="fas fa-eye"></i> Details</a>
+                            @if (User.IsInRole("Admin") || User.IsInRole("Moderator"))
+                            {
+                                <a asp-action="Edit" asp-route-id="@book.Id" class="btn btn-outline btn-sm">
+                                    <i class="fas fa-edit"></i></a>
+                                <form asp-action="ToggleFeatured" method="post" style="display:inline;">
+                                    <input type="hidden" name="id" value="@book.Id" />
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-outline btn-sm" title="@(book.IsFeatured ? "Unfeature" : "Feature")">
+                                        <i class="fas fa-star @(book.IsFeatured ? "star-filled" : "")"></i></button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <i class="fas fa-book-open"></i>
+            <h3>No books found</h3>
+            <p>Try adjusting your search filters.</p>
+            <a asp-action="Index" class="btn btn-primary">View All Books</a>
+        </div>
+    }
+</div>

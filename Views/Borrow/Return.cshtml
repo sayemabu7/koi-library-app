@@ -1,0 +1,79 @@
+@model LibraryManagementSystem.Models.BorrowTransaction
+@{
+    ViewData["Title"] = "Process Return";
+    var config = ViewBag.Config as LibraryManagementSystem.Models.BorrowingConfig;
+}
+
+<div class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-undo"></i> Process Book Return</h1>
+    </div>
+</div>
+
+<div class="container page-content">
+    <div class="confirm-card">
+        <h2>Return Confirmation</h2>
+        <div class="return-details">
+            <div class="return-detail-item">
+                <i class="fas fa-book"></i>
+                <div>
+                    <strong>Book</strong>
+                    <span>@Model.Book?.Title by @Model.Book?.Author</span>
+                </div>
+            </div>
+            <div class="return-detail-item">
+                <i class="fas fa-user"></i>
+                <div>
+                    <strong>Member</strong>
+                    <span>@Model.Member?.FullName (@Model.Member?.Email)</span>
+                </div>
+            </div>
+            <div class="return-detail-item">
+                <i class="fas fa-calendar"></i>
+                <div>
+                    <strong>Borrowed</strong>
+                    <span>@Model.BorrowDate.ToString("dd MMM yyyy")</span>
+                </div>
+            </div>
+            <div class="return-detail-item @(Model.IsOverdue ? "text-danger" : "")">
+                <i class="fas fa-calendar-times"></i>
+                <div>
+                    <strong>Due Date</strong>
+                    <span>@Model.DueDate.ToString("dd MMM yyyy") @(Model.IsOverdue ? $"(OVERDUE by {Model.DaysOverdue} days)" : "")</span>
+                </div>
+            </div>
+            @if (Model.FineAmount > 0)
+            {
+                <div class="return-detail-item text-danger">
+                    <i class="fas fa-dollar-sign"></i>
+                    <div>
+                        <strong>Fine Amount</strong>
+                        <span>$@Model.FineAmount.ToString("F2") (@Model.DaysOverdue days × $@config?.OverduePenaltyPerDay.ToString("F2")/day)</span>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <form asp-action="ReturnConfirmed" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.Id" />
+            @if (Model.FineAmount > 0)
+            {
+                <div class="form-group">
+                    <div class="form-checkbox-row">
+                        <input type="checkbox" name="finePaid" id="finePaid" value="true" class="form-checkbox" />
+                        <label for="finePaid" class="form-check-label">
+                            <i class="fas fa-check-circle"></i> Fine of <strong>$@Model.FineAmount.ToString("F2")</strong> has been collected
+                        </label>
+                    </div>
+                </div>
+            }
+            <div class="confirm-actions">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-undo"></i> Confirm Return</button>
+                <a asp-action="Index" class="btn btn-outline">
+                    <i class="fas fa-times"></i> Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

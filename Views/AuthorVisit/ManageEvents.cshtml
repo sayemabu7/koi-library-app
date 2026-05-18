@@ -1,0 +1,121 @@
+@model List<LibraryManagementSystem.Models.AuthorEvent>
+@{
+    ViewData["Title"] = "Manage Author Events";
+}
+
+<div class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-microphone-alt"></i> Manage Author Events</h1>
+        <p>Add or remove upcoming author visit events shown on the homepage</p>
+    </div>
+</div>
+
+<div class="container page-content">
+
+    <!-- Add New Event Form -->
+    <div class="form-card" style="margin-bottom:2rem;">
+        <div class="form-section">
+            <h2 style="margin-bottom:1.25rem;font-size:1.15rem;"><i class="fas fa-plus-circle"></i> Add New Event</h2>
+            <form method="post" asp-action="AddEvent" asp-controller="AuthorVisit">
+                @Html.AntiForgeryToken()
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                    <div class="form-group" style="grid-column:1/-1;">
+                        <label class="form-label">Event Title <span style="color:var(--danger)">*</span></label>
+                        <input type="text" name="title" class="form-control" placeholder="e.g. Jane Doe — The Art of Writing" required />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Event Date <span style="color:var(--danger)">*</span></label>
+                        <input type="text" name="eventDate" class="form-control" placeholder="e.g. 15 Aug 2026" required />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Time</label>
+                        <input type="text" name="time" class="form-control" placeholder="e.g. 2:00 PM – 4:00 PM" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Category / Tag</label>
+                        <input type="text" name="tag" class="form-control" placeholder="e.g. Technology, Fiction, Science" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Tag Icon <small style="color:var(--text-muted)">(Font Awesome name)</small></label>
+                        <input type="text" name="tagIcon" class="form-control" placeholder="e.g. fa-book, fa-robot, fa-globe" />
+                    </div>
+                    <div class="form-group" style="grid-column:1/-1;">
+                        <label class="form-label">Location</label>
+                        <input type="text" name="location" class="form-control" placeholder="e.g. KOI City Library — Room A1" />
+                    </div>
+                    <div class="form-group" style="grid-column:1/-1;">
+                        <label class="form-label">Description</label>
+                        <textarea name="description" class="form-control" rows="3" placeholder="Brief description of the event..."></textarea>
+                    </div>
+                </div>
+                <div style="margin-top:0.75rem;">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Add Event
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Existing Events -->
+    <div class="recent-section">
+        <div class="section-header">
+            <h2><i class="fas fa-calendar-alt"></i> Current Events
+                <span class="badge-count">@Model.Count events</span>
+            </h2>
+            <a asp-controller="AuthorVisit" asp-action="Registrations" class="section-link">View Registrations</a>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="empty-state">
+                <i class="fas fa-calendar-times"></i>
+                <p>No events yet. Add one above.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Date</th>
+                            <th>Category</th>
+                            <th>Location</th>
+                            <th>Time</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var ev in Model)
+                        {
+                            <tr>
+                                <td><strong>@ev.Title</strong></td>
+                                <td><span class="student-id">@ev.EventDate</span></td>
+                                <td><i class="fas @ev.TagIcon"></i> @ev.Tag</td>
+                                <td>@ev.Location</td>
+                                <td>@ev.Time</td>
+                                <td>
+                                    <form asp-action="DeleteEvent" asp-controller="AuthorVisit" method="post" onsubmit="return confirm('Remove this event?')">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@ev.Id" />
+                                        <button type="submit" class="btn btn-outline btn-xs" style="color:var(--danger);border-color:var(--danger);">
+                                            <i class="fas fa-trash"></i> Remove
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <div style="margin-top:1.5rem;">
+        <a asp-controller="Admin" asp-action="Dashboard" class="btn btn-outline">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+</div>

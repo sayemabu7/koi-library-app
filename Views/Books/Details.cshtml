@@ -1,0 +1,198 @@
+@model LibraryManagementSystem.Models.Book
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="page-header">
+    <div class="container">
+        <nav class="breadcrumb">
+            <a asp-controller="Home" asp-action="Index">Home</a>
+            <i class="fas fa-chevron-right"></i>
+            <a asp-controller="Books" asp-action="Index">Books</a>
+            <i class="fas fa-chevron-right"></i>
+            <span>@Model.Title</span>
+        </nav>
+    </div>
+</div>
+
+<div class="container page-content">
+    <div class="book-detail-layout">
+        <!-- Left: Cover + Actions -->
+        <div class="book-detail-cover">
+            @if (!string.IsNullOrEmpty(Model.CoverImageUrl))
+            {
+                <img src="@Model.CoverImageUrl" alt="@Model.Title" class="detail-cover-img" />
+            }
+            else
+            {
+                <div class="detail-cover-placeholder"><i class="fas fa-book"></i></div>
+            }
+
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <div class="action-buttons">
+                    @if (Model.IsAvailable)
+                    {
+                        <form asp-controller="Borrow" asp-action="BorrowBook" asp-route-id="@Model.Id" method="get">
+                            <button type="submit" class="btn btn-primary btn-block">
+                                <i class="fas fa-book-reader"></i> Borrow This Book</button>
+                        </form>
+                        <form asp-controller="Borrow" asp-action="ReserveBook" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="bookId" value="@Model.Id" />
+                            <button type="submit" class="btn btn-outline btn-block">
+                                <i class="fas fa-bookmark"></i> Reserve</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <button class="btn btn-disabled btn-block" disabled>
+                            <i class="fas fa-times-circle"></i> Not Available</button>
+                        <form asp-controller="Borrow" asp-action="ReserveBook" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="bookId" value="@Model.Id" />
+                            <button type="submit" class="btn btn-primary btn-block">
+                                <i class="fas fa-bookmark"></i> Reserve Book</button>
+                        </form>
+                    }
+
+                    <a asp-controller="Reviews" asp-action="Create" asp-route-bookId="@Model.Id" class="btn btn-outline btn-block">
+                        <i class="fas fa-star"></i> Write Review</a>
+                </div>
+            }
+            else
+            {
+                <a asp-controller="Account" asp-action="Login" class="btn btn-primary btn-block">
+                    <i class="fas fa-sign-in-alt"></i> Login to Borrow</a>
+            }
+
+            @if (User.IsInRole("Admin"))
+            {
+                <div class="admin-actions">
+                    <h4><i class="fas fa-shield-alt"></i> Admin Actions</h4>
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline btn-block">
+                        <i class="fas fa-edit"></i> Edit Book</a>
+                    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger btn-block">
+                        <i class="fas fa-trash"></i> Delete Book</a>
+                    <form asp-action="ToggleFeatured" method="post">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-outline btn-block">
+                            <i class="fas fa-star"></i> @(Model.IsFeatured ? "Remove from Featured" : "Set as Featured")</button>
+                    </form>
+                </div>
+            }
+        </div>
+
+        <!-- Right: Details -->
+        <div class="book-detail-info">
+            <div class="book-genre-tag">@Model.Genre</div>
+            <h1 class="book-detail-title">@Model.Title</h1>
+            <p class="book-detail-author"><i class="fas fa-pen-nib"></i> by <strong>@Model.Author</strong></p>
+
+            @if (Model.BookReviews.Any())
+            {
+                <div class="rating-display">
+                    @for (int i = 1; i <= 5; i++)
+                    {
+                        <i class="fas fa-star @(i <= (int)Model.AverageRating ? "star-filled" : "star-empty")"></i>
+                    }
+                    <span class="rating-text">@Model.AverageRating.ToString("F1") / 5.0 (@Model.BookReviews.Count reviews)</span>
+                </div>
+            }
+
+            <div class="book-meta-grid">
+                <div class="meta-item">
+                    <span class="meta-label"><i class="fas fa-barcode"></i> ISBN</span>
+                    <span class="meta-value">@Model.ISBN</span>
+                </div>
+                @if (Model.PublishedYear.HasValue)
+                {
+                    <div class="meta-item">
+                        <span class="meta-label"><i class="fas fa-calendar"></i> Published</span>
+                        <span class="meta-value">@Model.PublishedYear</span>
+                    </div>
+                }
+                @if (!string.IsNullOrEmpty(Model.Publisher))
+                {
+                    <div class="meta-item">
+                        <span class="meta-label"><i class="fas fa-building"></i> Publisher</span>
+                        <span class="meta-value">@Model.Publisher</span>
+                    </div>
+                }
+                <div class="meta-item">
+                    <span class="meta-label"><i class="fas fa-copy"></i> Copies</span>
+                    <span class="meta-value">@Model.AvailableCopies / @Model.TotalCopies available</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label"><i class="fas fa-circle @(Model.IsAvailable ? "text-success" : "text-danger")"></i> Status</span>
+                    <span class="meta-value @(Model.IsAvailable ? "text-success" : "text-danger")">
+                        @(Model.IsAvailable ? "Available for Borrowing" : "Currently Unavailable")
+                    </span>
+                </div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.Summary))
+            {
+                <div class="book-summary">
+                    <h3><i class="fas fa-align-left"></i> Summary</h3>
+                    <p>@Model.Summary</p>
+                </div>
+            }
+
+            <!-- Borrow history count -->
+            @if (Model.BorrowTransactions.Any())
+            {
+                <div class="borrow-stats">
+                    <i class="fas fa-chart-line"></i> Borrowed <strong>@Model.BorrowTransactions.Count</strong> times
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Reviews Section -->
+    <div class="reviews-section">
+        <div class="section-header">
+            <h2 class="section-title"><i class="fas fa-comments"></i> Member Reviews</h2>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a asp-controller="Reviews" asp-action="Create" asp-route-bookId="@Model.Id" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Write Review</a>
+            }
+        </div>
+
+        @if (Model.BookReviews.Any(r => r.IsApproved))
+        {
+            <div class="reviews-list">
+                @foreach (var review in Model.BookReviews.Where(r => r.IsApproved).OrderByDescending(r => r.ReviewDate))
+                {
+                    <div class="review-card">
+                        <div class="review-header">
+                            <div class="reviewer-info">
+                                <div class="reviewer-avatar"><i class="fas fa-user-circle"></i></div>
+                                <div>
+                                    <strong>@(review.Member?.FullName ?? "Anonymous")</strong>
+                                    <span class="review-date">@review.ReviewDate.ToString("dd MMM yyyy")</span>
+                                </div>
+                            </div>
+                            <div class="review-stars">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    <i class="fas fa-star @(i <= review.Rating ? "star-filled" : "star-empty")"></i>
+                                }
+                            </div>
+                        </div>
+                        <p class="review-text">@review.Comment</p>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="empty-state-sm">
+                <i class="fas fa-comment-slash"></i>
+                <p>No reviews yet. Be the first to review this book!</p>
+            </div>
+        }
+    </div>
+</div>

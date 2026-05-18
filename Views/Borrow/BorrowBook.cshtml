@@ -1,0 +1,70 @@
+@model LibraryManagementSystem.Models.Book
+@{
+    ViewData["Title"] = "Borrow Book";
+    var config = ViewBag.Config as LibraryManagementSystem.Models.BorrowingConfig;
+    int loanDays = config?.LoanDurationDays ?? 14;
+    var dueDate = DateTime.Now.AddDays(loanDays);
+}
+
+<div class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-book-reader"></i> Borrow Book</h1>
+    </div>
+</div>
+
+<div class="container page-content">
+    <div class="confirm-card">
+        <div class="confirm-icon success"><i class="fas fa-book-reader"></i></div>
+        <h2>Confirm Borrow</h2>
+
+        <div class="borrow-preview">
+            <div class="borrow-book-info">
+                @if (!string.IsNullOrEmpty(Model.CoverImageUrl))
+                {
+                    <img src="@Model.CoverImageUrl" alt="@Model.Title" class="borrow-cover" />
+                }
+                <div>
+                    <h3>@Model.Title</h3>
+                    <p>by @Model.Author</p>
+                    <span class="badge badge-genre">@Model.Genre</span>
+                </div>
+            </div>
+            <div class="borrow-terms">
+                <div class="borrow-term">
+                    <i class="fas fa-calendar-check"></i>
+                    <span>Borrow Date: <strong>@DateTime.Now.ToString("dd MMM yyyy")</strong></span>
+                </div>
+                <div class="borrow-term">
+                    <i class="fas fa-calendar-times"></i>
+                    <span>Due Date: <strong>@dueDate.ToString("dd MMM yyyy")</strong></span>
+                </div>
+                <div class="borrow-term">
+                    <i class="fas fa-clock"></i>
+                    <span>Loan Period: <strong>@loanDays days</strong></span>
+                </div>
+                @if (config != null)
+                {
+                    <div class="borrow-term">
+                        <i class="fas fa-sync-alt"></i>
+                        <span>Renewals Allowed: <strong>@config.RenewalLimit</strong></span>
+                    </div>
+                    <div class="borrow-term">
+                        <i class="fas fa-dollar-sign"></i>
+                        <span>Overdue Penalty: <strong>$@config.OverduePenaltyPerDay.ToString("F2")/day</strong></span>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <form asp-action="BorrowBook" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="bookId" value="@Model.Id" />
+            <div class="confirm-actions">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-check-circle"></i> Confirm Borrow</button>
+                <a asp-controller="Books" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline">
+                    <i class="fas fa-times"></i> Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

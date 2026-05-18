@@ -1,0 +1,107 @@
+@model LibraryManagementSystem.Models.Library
+@{
+    ViewData["Title"] = "Library Profile";
+}
+
+<div class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-building"></i> Library Profile</h1>
+        <p>Manage your library's information and settings</p>
+    </div>
+</div>
+
+<div class="container page-content">
+    <div class="library-layout">
+        <div class="library-info-card">
+            <div class="library-header-info">
+                <div class="library-icon"><i class="fas fa-university"></i></div>
+                <div>
+                    <h2>@Model.Name</h2>
+                    @if (Model.EstablishedYear.HasValue)
+                    {
+                        <span class="established">Est. @Model.EstablishedYear</span>
+                    }
+                </div>
+            </div>
+
+            <div class="library-details">
+                <div class="lib-detail">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <div><strong>Location</strong><span>@Model.Location</span></div>
+                </div>
+                <div class="lib-detail">
+                    <i class="fas fa-clock"></i>
+                    <div><strong>Operating Hours</strong><span>@Model.OperatingHours</span></div>
+                </div>
+                <div class="lib-detail">
+                    <i class="fas fa-envelope"></i>
+                    <div><strong>Email</strong><a href="mailto:@Model.ContactEmail">@Model.ContactEmail</a></div>
+                </div>
+                @if (!string.IsNullOrEmpty(Model.ContactPhone))
+                {
+                    <div class="lib-detail">
+                        <i class="fas fa-phone"></i>
+                        <div><strong>Phone</strong><a href="tel:@Model.ContactPhone">@Model.ContactPhone</a></div>
+                    </div>
+                }
+                @if (!string.IsNullOrEmpty(Model.Website))
+                {
+                    <div class="lib-detail">
+                        <i class="fas fa-globe"></i>
+                        <div><strong>Website</strong><a href="@Model.Website" target="_blank">@Model.Website</a></div>
+                    </div>
+                }
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.Description))
+            {
+                <div class="library-description">
+                    <h3><i class="fas fa-align-left"></i> About</h3>
+                    <p>@Model.Description</p>
+                </div>
+            }
+
+            <div class="library-stats">
+                <div class="lib-stat"><i class="fas fa-book"></i><strong>@Model.Books.Count</strong><span>Books</span></div>
+            </div>
+
+            <div class="library-actions">
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">
+                    <i class="fas fa-edit"></i> Edit Profile</a>
+                <a asp-action="EditConfig" class="btn btn-outline">
+                    <i class="fas fa-cog"></i> Borrowing Config</a>
+            </div>
+        </div>
+
+        @if (Model.BorrowingConfig != null)
+        {
+            <div class="config-card">
+                <h3><i class="fas fa-cog"></i> Borrowing Configuration</h3>
+                <div class="config-grid">
+                    <div class="config-item">
+                        <span class="config-label">Loan Duration</span>
+                        <span class="config-value">@Model.BorrowingConfig.LoanDurationDays days</span>
+                    </div>
+                    <div class="config-item">
+                        <span class="config-label">Max Renewals</span>
+                        <span class="config-value">@Model.BorrowingConfig.RenewalLimit times</span>
+                    </div>
+                    <div class="config-item">
+                        <span class="config-label">Overdue Penalty</span>
+                        <span class="config-value">$@Model.BorrowingConfig.OverduePenaltyPerDay.ToString("F2")/day</span>
+                    </div>
+                    <div class="config-item">
+                        <span class="config-label">Max Items Per Member</span>
+                        <span class="config-value">@Model.BorrowingConfig.MaxBorrowableItems books</span>
+                    </div>
+                    <div class="config-item">
+                        <span class="config-label">Reservation Hold</span>
+                        <span class="config-value">@Model.BorrowingConfig.ReservationHoldDays days</span>
+                    </div>
+                </div>
+                <a asp-action="EditConfig" class="btn btn-outline btn-sm">
+                    <i class="fas fa-edit"></i> Edit Configuration</a>
+            </div>
+        }
+    </div>
+</div>

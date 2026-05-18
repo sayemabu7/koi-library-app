@@ -1,0 +1,76 @@
+@{
+    ViewData["Title"] = "Register for Author Visit";
+    var allEvents = ViewBag.AllEvents as List<LibraryManagementSystem.Models.AuthorEvent>;
+    var selected = ViewBag.SelectedEvent as LibraryManagementSystem.Models.AuthorEvent;
+}
+
+<div class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-microphone-alt"></i> Register for Author Visit</h1>
+        <p>Secure your seat at an upcoming KOI Library event</p>
+    </div>
+</div>
+
+<div class="container page-content">
+    <div class="auth-card" style="max-width:580px;margin:0 auto;">
+        <div class="auth-header">
+            <div class="auth-icon" style="background:linear-gradient(135deg,var(--accent),#e8a84a)">
+                <i class="fas fa-calendar-check"></i>
+            </div>
+            <h2>Reserve Your Seat</h2>
+            <p>Fill in your details below and we'll confirm your registration</p>
+        </div>
+
+        <form asp-controller="AuthorVisit" asp-action="Register" method="post" class="auth-form">
+            @Html.AntiForgeryToken()
+
+            <div class="form-group">
+                <label class="form-label"><i class="fas fa-calendar-alt"></i> Select Event</label>
+                <select name="eventId" class="form-control">
+                    @if (allEvents != null)
+                    {
+                        foreach (var ev in allEvents)
+                        {
+                            if (selected != null && ev.Id == selected.Id)
+                            {
+                                <option value="@ev.Id" selected>@ev.EventDate — @ev.Title</option>
+                            }
+                            else
+                            {
+                                <option value="@ev.Id">@ev.EventDate — @ev.Title</option>
+                            }
+                        }
+                    }
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label"><i class="fas fa-user"></i> Full Name</label>
+                <input name="fullName" type="text" class="form-control" placeholder="Your full name" required />
+            </div>
+
+            <div class="form-group">
+                <label class="form-label"><i class="fas fa-envelope"></i> Email Address</label>
+                <input name="email" type="email" class="form-control" placeholder="your@email.com" required />
+            </div>
+
+            <div class="form-group">
+                <label class="form-label"><i class="fas fa-phone"></i> Phone <span class="optional">(optional)</span></label>
+                <input name="phone" type="tel" class="form-control" placeholder="+61 4xx xxx xxx" />
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">
+                <i class="fas fa-check-circle"></i> Confirm Registration
+            </button>
+        </form>
+
+        <div class="forgot-info">
+            <i class="fas fa-info-circle"></i>
+            <p>Events are free and open to all library members and the community. Seats are limited — register early to avoid missing out.</p>
+        </div>
+
+        <div class="auth-footer">
+            <p><a asp-controller="Home" asp-action="Index"><i class="fas fa-arrow-left"></i> Back to Home</a></p>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,252 @@
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    var recentTransactions = ViewBag.RecentTransactions as List<LibraryManagementSystem.Models.BorrowTransaction>;
+    var passwordRequests = ViewBag.PasswordResetRequests as List<LibraryManagementSystem.Models.PasswordResetRequest>;
+    var authorRegistrations = ViewBag.AuthorVisitRegistrations as List<LibraryManagementSystem.Models.AuthorVisitRegistration>;
+}
+
+<div class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-tachometer-alt"></i> Admin Dashboard</h1>
+        <p>Library system overview and management centre</p>
+    </div>
+</div>
+
+<div class="container page-content">
+    <!-- Stats Overview -->
+    <div class="dashboard-stats">
+        <div class="dash-stat-card">
+            <div class="dash-stat-icon books"><i class="fas fa-book"></i></div>
+            <div class="dash-stat-info">
+                <span class="dash-stat-num">@ViewBag.TotalBooks</span>
+                <span class="dash-stat-label">Total Books</span>
+            </div>
+        </div>
+        <div class="dash-stat-card">
+            <div class="dash-stat-icon members"><i class="fas fa-users"></i></div>
+            <div class="dash-stat-info">
+                <span class="dash-stat-num">@ViewBag.TotalMembers</span>
+                <span class="dash-stat-label">Members</span>
+            </div>
+        </div>
+        <div class="dash-stat-card">
+            <div class="dash-stat-icon active"><i class="fas fa-book-reader"></i></div>
+            <div class="dash-stat-info">
+                <span class="dash-stat-num">@ViewBag.ActiveBorrows</span>
+                <span class="dash-stat-label">Active Borrows</span>
+            </div>
+        </div>
+        <div class="dash-stat-card @(ViewBag.OverdueCount > 0 ? "overdue-warning" : "")">
+            <div class="dash-stat-icon overdue"><i class="fas fa-exclamation-circle"></i></div>
+            <div class="dash-stat-info">
+                <span class="dash-stat-num">@ViewBag.OverdueCount</span>
+                <span class="dash-stat-label">Overdue</span>
+            </div>
+        </div>
+        <div class="dash-stat-card">
+            <div class="dash-stat-icon fines"><i class="fas fa-dollar-sign"></i></div>
+            <div class="dash-stat-info">
+                <span class="dash-stat-num">$@((ViewBag.PendingFines as decimal? ?? 0m).ToString("F0"))</span>
+                <span class="dash-stat-label">Pending Fines</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+        <h2><i class="fas fa-bolt"></i> Quick Actions</h2>
+        <div class="action-cards">
+            <a asp-controller="Books" asp-action="Create" class="action-card">
+                <i class="fas fa-plus-circle"></i>
+                <span>Add Book</span>
+            </a>
+            <a asp-controller="Borrow" asp-action="Index" class="action-card">
+                <i class="fas fa-exchange-alt"></i>
+                <span>Transactions</span>
+            </a>
+            <a asp-controller="Admin" asp-action="Members" class="action-card">
+                <i class="fas fa-users"></i>
+                <span>Members</span>
+            </a>
+            <a asp-controller="Reports" asp-action="Index" class="action-card">
+                <i class="fas fa-chart-bar"></i>
+                <span>Reports</span>
+            </a>
+            <a asp-controller="Library" asp-action="Index" class="action-card">
+                <i class="fas fa-building"></i>
+                <span>Library</span>
+            </a>
+            <a asp-controller="Reviews" asp-action="Manage" class="action-card">
+                <i class="fas fa-star"></i>
+                <span>Reviews</span>
+            </a>
+            <a asp-controller="AuthorVisit" asp-action="ManageEvents" class="action-card">
+                <i class="fas fa-calendar-plus"></i>
+                <span>Events</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Password Reset Requests -->
+    <div class="recent-section">
+        <div class="section-header">
+            <h2><i class="fas fa-key"></i> Password Reset Requests
+                @if (passwordRequests != null && passwordRequests.Any())
+                {
+                    <span class="badge-count">@passwordRequests.Count pending</span>
+                }
+            </h2>
+        </div>
+        @if (passwordRequests == null || !passwordRequests.Any())
+        {
+            <p style="color:var(--text-muted);padding:1rem 0;">No pending password reset requests.</p>
+        }
+        else
+        {
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Email</th>
+                            <th>Requested At</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var req in passwordRequests)
+                        {
+                            <tr>
+                                <td><i class="fas fa-envelope"></i> @req.Email</td>
+                                <td>@req.RequestedAt.ToString("dd MMM yyyy, h:mm tt")</td>
+                                <td>
+                                    @if (req.IsPasswordReset)
+                                    {
+                                        <span class="status-badge" style="background:#16a34a;color:#fff;padding:0.2rem 0.6rem;border-radius:999px;font-size:0.75rem;">
+                                            <i class="fas fa-check-circle"></i> Password Reset @req.PasswordResetAt?.ToString("dd MMM, h:mm tt")
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="status-badge" style="background:#dc2626;color:#fff;padding:0.2rem 0.6rem;border-radius:999px;font-size:0.75rem;">
+                                            <i class="fas fa-clock"></i> Pending
+                                        </span>
+                                    }
+                                </td>
+                                <td>
+                                    <div style="display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center;">
+                                        @if (!req.IsPasswordReset)
+                                        {
+                                            <a asp-action="ResetMemberPassword" asp-controller="Admin" asp-route-requestId="@req.Id" class="btn btn-primary btn-xs">
+                                                <i class="fas fa-key"></i> Reset Password
+                                            </a>
+                                            <form asp-action="ResolvePasswordRequest" asp-controller="Admin" method="post" style="display:inline;margin:0;">
+                                                <input type="hidden" name="id" value="@req.Id" />
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-outline btn-xs">
+                                                    <i class="fas fa-times"></i> Dismiss
+                                                </button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <form asp-action="MarkRequestResolved" asp-controller="Admin" method="post" style="display:inline;margin:0;">
+                                                <input type="hidden" name="id" value="@req.Id" />
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-primary btn-xs">
+                                                    <i class="fas fa-check"></i> Mark as Resolved
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <!-- Author Visit Registrations -->
+    @if (authorRegistrations != null && authorRegistrations.Any())
+    {
+        <div class="recent-section">
+            <div class="section-header">
+                <h2><i class="fas fa-microphone-alt"></i> Author Visit Registrations
+                    <span class="badge-count">@authorRegistrations.Count total</span>
+                </h2>
+                <a asp-controller="AuthorVisit" asp-action="Registrations" class="section-link">View All</a>
+            </div>
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Event</th>
+                            <th>Date</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Registered</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var reg in authorRegistrations.Take(10))
+                        {
+                            <tr>
+                                <td>@reg.EventTitle</td>
+                                <td><span class="student-id">@reg.EventDate</span></td>
+                                <td>@reg.FullName</td>
+                                <td>@reg.Email</td>
+                                <td>@reg.RegisteredAt.ToString("dd MMM, h:mm tt")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+
+    <!-- Recent Transactions -->
+    <div class="recent-section">
+        <div class="section-header">
+            <h2><i class="fas fa-history"></i> Recent Transactions</h2>
+            <a asp-controller="Borrow" asp-action="Index" class="section-link">View All</a>
+        </div>
+        @if (recentTransactions != null && recentTransactions.Any())
+        {
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Book</th>
+                            <th>Member</th>
+                            <th>Date</th>
+                            <th>Due</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var t in recentTransactions)
+                        {
+                            <tr>
+                                <td>@t.Book?.Title</td>
+                                <td>@t.Member?.FullName</td>
+                                <td>@t.BorrowDate.ToString("dd MMM")</td>
+                                <td class="@(t.IsOverdue ? "text-danger" : "")">@t.DueDate.ToString("dd MMM")</td>
+                                <td><span class="status-badge status-@t.Status.ToString().ToLower()">@t.Status</span></td>
+                                <td>
+                                    @if (t.Status == LibraryManagementSystem.Models.TransactionStatus.Borrowed || t.Status == LibraryManagementSystem.Models.TransactionStatus.Overdue)
+                                    {
+                                        <a asp-controller="Borrow" asp-action="Return" asp-route-id="@t.Id" class="btn btn-primary btn-xs">
+                                            Return</a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

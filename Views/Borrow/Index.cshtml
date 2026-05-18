@@ -1,0 +1,101 @@
+@model IEnumerable<LibraryManagementSystem.Models.BorrowTransaction>
+@using LibraryManagementSystem.Models
+@{
+    ViewData["Title"] = "Borrow Transactions";
+}
+
+<div class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-exchange-alt"></i> @(User.IsInRole("Admin") || User.IsInRole("Moderator") ? "All Transactions" : "My Active Borrows")</h1>
+    </div>
+</div>
+
+<div class="container page-content">
+    @if (!Model.Any())
+    {
+        <div class="empty-state">
+            <i class="fas fa-book-open"></i>
+            <h3>No active transactions</h3>
+            <p>@(User.IsInRole("Admin") || User.IsInRole("Moderator") ? "No borrow transactions found." : "You have no active borrows or reservations.")</p>
+            <a asp-controller="Books" asp-action="Index" class="btn btn-primary">Browse Books</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Book</th>
+                        @if (User.IsInRole("Admin") || User.IsInRole("Moderator"))
+                        {
+                            <th>Member</th>
+                        }
+                        <th>Borrow Date</th>
+                        <th>Due Date</th>
+                        <th>Status</th>
+                        <th>Fine</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var t in Model)
+                    {
+                        <tr class="@(t.IsOverdue ? "row-overdue" : "")">
+                            <td>
+                                <a asp-controller="Books" asp-action="Details" asp-route-id="@t.BookId">@t.Book?.Title</a>
+                                <br /><small>@t.Book?.Author</small>
+                            </td>
+                            @if (User.IsInRole("Admin") || User.IsInRole("Moderator"))
+                            {
+                                <td>@t.Member?.FullName<br /><small>@t.Member?.Email</small></td>
+                            }
+                            <td>@t.BorrowDate.ToString("dd MMM yyyy")</td>
+                            <td class="@(t.IsOverdue ? "text-danger" : "")">
+                                @t.DueDate.ToString("dd MMM yyyy")
+                                @if (t.IsOverdue)
+                                {
+                                    <br /><span class="overdue-badge"><i class="fas fa-exclamation"></i> @t.DaysOverdue days overdue</span>
+                                }
+                            </td>
+                            <td>
+                                <span class="status-badge status-@t.Status.ToString().ToLower()">
+                                    @t.Status
+                                </span>
+                            </td>
+                            <td>
+                                @if (t.FineAmount > 0)
+                                {
+                                    <span class="@(t.FinePaid ? "text-success" : "text-danger")">
+                                        $@t.FineAmount.ToString("F2")
+                                        @(t.FinePaid ? "(Paid)" : "(Pending)")
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">–</span>
+                                }
+                            </td>
+                            <td class="action-cell">
+                                @if (t.Status == TransactionStatus.Borrowed && t.RenewalCount < 2)
+                                {
+                                    <form asp-action="Renew" method="post" style="display:inline;">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@t.Id" />
+                                        <button type="submit" class="btn btn-outline btn-xs">
+                                            <i class="fas fa-sync-alt"></i> Renew</button>
+                                    </form>
+                                }
+                                @if ((User.IsInRole("Admin") || User.IsInRole("Moderator")) && (t.Status == TransactionStatus.Borrowed || t.Status == TransactionStatus.Overdue))
+                                {
+                                    <a asp-action="Return" asp-route-id="@t.Id" class="btn btn-primary btn-xs">
+                                        <i class="fas fa-undo"></i> Return</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

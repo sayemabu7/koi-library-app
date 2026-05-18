@@ -1,0 +1,104 @@
+@model LibraryManagementSystem.Models.BookReview
+@{
+    ViewData["Title"] = "Write a Review";
+    var book = ViewBag.Book as LibraryManagementSystem.Models.Book;
+}
+
+<div class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-star"></i> Write a Review</h1>
+    </div>
+</div>
+
+<div class="container page-content">
+    @if (book != null)
+    {
+        <div class="review-book-preview">
+            @if (!string.IsNullOrEmpty(book.CoverImageUrl))
+            {
+                <img src="@book.CoverImageUrl" alt="@book.Title" />
+            }
+            <div>
+                <h3>@book.Title</h3>
+                <p>by @book.Author</p>
+                <span class="badge badge-genre">@book.Genre</span>
+            </div>
+        </div>
+    }
+
+    <div class="form-card">
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="BookId" />
+            <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+            <div class="form-group">
+                <label class="form-label"><i class="fas fa-star"></i> Your Rating *</label>
+                <div class="star-rating-input" id="starRating">
+                    @for (int i = 1; i <= 5; i++)
+                    {
+                        <label class="star-label" data-value="@i">
+                            <i class="fas fa-star"></i>
+                        </label>
+                    }
+                    <input asp-for="Rating" type="hidden" id="ratingInput" value="0" />
+                </div>
+                <span asp-validation-for="Rating" class="field-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Comment" class="form-label"><i class="fas fa-comment"></i> Your Review *</label>
+                <textarea asp-for="Comment" class="form-control form-textarea" rows="6"
+                    placeholder="Share your thoughts about this book... (minimum 10 characters)"></textarea>
+                <span asp-validation-for="Comment" class="field-error"></span>
+                <div class="char-counter"><span id="charCount">0</span> / 1000 characters</div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="submitReview">
+                    <i class="fas fa-paper-plane"></i> Submit Review</button>
+                <a asp-controller="Books" asp-action="Details" asp-route-id="@Model.BookId" class="btn btn-outline">
+                    <i class="fas fa-times"></i> Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Star rating
+        var stars = document.querySelectorAll('.star-label');
+        var ratingInput = document.getElementById('ratingInput');
+        stars.forEach(function (star, idx) {
+            star.addEventListener('click', function () {
+                var val = parseInt(this.dataset.value);
+                ratingInput.value = val;
+                stars.forEach(function (s, i) {
+                    s.querySelector('i').style.color = i < val ? '#f59e0b' : '#d1d5db';
+                });
+            });
+            star.addEventListener('mouseover', function () {
+                var val = parseInt(this.dataset.value);
+                stars.forEach(function (s, i) {
+                    s.querySelector('i').style.color = i < val ? '#f59e0b' : '#d1d5db';
+                });
+            });
+        });
+        document.getElementById('starRating').addEventListener('mouseleave', function () {
+            var val = parseInt(ratingInput.value) || 0;
+            stars.forEach(function (s, i) {
+                s.querySelector('i').style.color = i < val ? '#f59e0b' : '#d1d5db';
+            });
+        });
+
+        // Char counter
+        var textarea = document.querySelector('textarea');
+        var counter = document.getElementById('charCount');
+        if (textarea && counter) {
+            textarea.addEventListener('input', function () {
+                counter.textContent = this.value.length;
+            });
+        }
+    </script>
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

@@ -1,0 +1,99 @@
+@model LibraryManagementSystem.Models.ApplicationUser
+@{
+    ViewData["Title"] = "My Profile";
+}
+
+<div class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-id-card"></i> My Profile</h1>
+        <p>Manage your personal information</p>
+    </div>
+</div>
+
+<div class="container page-content">
+    <div class="profile-layout">
+        <div class="profile-sidebar">
+            <div class="profile-avatar">
+                <i class="fas fa-user-circle"></i>
+            </div>
+            <h3>@Model.FullName</h3>
+            <span class="member-badge"><i class="fas fa-book"></i> Library Member</span>
+            <div class="profile-meta">
+                <div class="profile-meta-item">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Member since @Model.MembershipDate.ToString("MMM yyyy")</span>
+                </div>
+                <div class="profile-meta-item">
+                    <i class="fas fa-envelope"></i>
+                    <span>@Model.Email</span>
+                </div>
+                <div class="profile-meta-item @(Model.IsActive ? "status-active" : "status-inactive")">
+                    <i class="fas fa-circle"></i>
+                    <span>@(Model.IsActive ? "Active Member" : "Inactive")</span>
+                </div>
+            </div>
+            <div class="profile-actions-sidebar">
+                <a asp-controller="Borrow" asp-action="History" class="btn btn-outline btn-block">
+                    <i class="fas fa-history"></i> Borrow History</a>
+            </div>
+        </div>
+
+        <div class="profile-main">
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-edit"></i> Edit Information</h3>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Profile" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="Email" />
+                        <input type="hidden" asp-for="UserName" />
+                        <input type="hidden" asp-for="IsActive" />
+                        <input type="hidden" asp-for="MembershipDate" />
+
+                        <div class="form-row-two">
+                            <div class="form-group">
+                                <label asp-for="FirstName" class="form-label">First Name</label>
+                                <input asp-for="FirstName" class="form-control" />
+                                <span asp-validation-for="FirstName" class="field-error"></span>
+                            </div>
+                            <div class="form-group">
+                                <label asp-for="LastName" class="form-label">Last Name</label>
+                                <input asp-for="LastName" class="form-control" />
+                                <span asp-validation-for="LastName" class="field-error"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Email Address</label>
+                            <input class="form-control" value="@Model.Email" disabled />
+                            <small class="form-note">Email cannot be changed. Contact admin if needed.</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="PhoneNumber" class="form-label">Phone Number</label>
+                            <input asp-for="PhoneNumber" class="form-control" />
+                            <span asp-validation-for="PhoneNumber" class="field-error"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="Address" class="form-label">Address</label>
+                            <input asp-for="Address" class="form-control" />
+                            <span asp-validation-for="Address" class="field-error"></span>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Save Changes</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

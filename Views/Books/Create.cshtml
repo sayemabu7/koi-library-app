@@ -1,0 +1,132 @@
+@model LibraryManagementSystem.Models.Book
+@{
+    ViewData["Title"] = "Add New Book";
+}
+
+<div class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-plus-circle"></i> Add New Book</h1>
+        <p>Add a new book to the library collection</p>
+    </div>
+</div>
+
+<div class="container page-content">
+    <div class="form-card">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+            <div class="form-section">
+                <h3 class="form-section-title"><i class="fas fa-info-circle"></i> Book Information</h3>
+                <div class="form-row-two">
+                    <div class="form-group">
+                        <label asp-for="Title" class="form-label">Title *</label>
+                        <input asp-for="Title" class="form-control" placeholder="Enter book title" />
+                        <span asp-validation-for="Title" class="field-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="Author" class="form-label">Author *</label>
+                        <input asp-for="Author" class="form-control" placeholder="Author full name" />
+                        <span asp-validation-for="Author" class="field-error"></span>
+                    </div>
+                </div>
+
+                <div class="form-row-two">
+                    <div class="form-group">
+                        <label asp-for="ISBN" class="form-label">ISBN *</label>
+                        <input asp-for="ISBN" class="form-control" placeholder="978-0-000-00000-0" />
+                        <span asp-validation-for="ISBN" class="field-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="Genre" class="form-label">Genre *</label>
+                        <select asp-for="Genre" class="form-control">
+                            <option value="">-- Select Genre --</option>
+                            @foreach (var genre in (IEnumerable<LibraryManagementSystem.Models.BookGenre>)ViewBag.Genres)
+                            {
+                                <option value="@genre">@genre</option>
+                            }
+                        </select>
+                        <span asp-validation-for="Genre" class="field-error"></span>
+                    </div>
+                </div>
+
+                <div class="form-row-two">
+                    <div class="form-group">
+                        <label asp-for="PublishedYear" class="form-label">Published Year</label>
+                        <input asp-for="PublishedYear" class="form-control" type="number" min="1000" max="2100" placeholder="e.g. 2023" />
+                        <span asp-validation-for="PublishedYear" class="field-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="Publisher" class="form-label">Publisher</label>
+                        <input asp-for="Publisher" class="form-control" placeholder="Publisher name" />
+                        <span asp-validation-for="Publisher" class="field-error"></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Summary" class="form-label">Summary</label>
+                    <textarea asp-for="Summary" class="form-control form-textarea" rows="4" placeholder="Brief description of the book..."></textarea>
+                    <span asp-validation-for="Summary" class="field-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="CoverImageUrl" class="form-label">Cover Image URL</label>
+                    <input asp-for="CoverImageUrl" class="form-control" type="url" placeholder="https://..." id="coverUrlInput" />
+                    <span asp-validation-for="CoverImageUrl" class="field-error"></span>
+                    <div class="cover-preview" id="coverPreview" style="display:none;">
+                        <img id="coverPreviewImg" src="" alt="Cover Preview" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3 class="form-section-title"><i class="fas fa-warehouse"></i> Inventory</h3>
+                <div class="form-row-two">
+                    <div class="form-group">
+                        <label asp-for="TotalCopies" class="form-label">Total Copies *</label>
+                        <input asp-for="TotalCopies" class="form-control" type="number" min="1" />
+                        <span asp-validation-for="TotalCopies" class="field-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="LibraryId" class="form-label">Library *</label>
+                        <select asp-for="LibraryId" class="form-control">
+                            @foreach (var lib in (IEnumerable<LibraryManagementSystem.Models.Library>)ViewBag.Libraries)
+                            {
+                                <option value="@lib.Id">@lib.Name</option>
+                            }
+                        </select>
+                        <span asp-validation-for="LibraryId" class="field-error"></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="form-checkbox-row">
+                        <input asp-for="IsFeatured" type="checkbox" class="form-checkbox" id="isFeatured" />
+                        <label asp-for="IsFeatured" for="isFeatured" class="form-check-label">
+                            <i class="fas fa-star"></i> Feature this book on the home page
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Add Book</button>
+                <a asp-action="Index" class="btn btn-outline">
+                    <i class="fas fa-times"></i> Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('coverUrlInput')?.addEventListener('input', function () {
+            var url = this.value;
+            var preview = document.getElementById('coverPreview');
+            var img = document.getElementById('coverPreviewImg');
+            if (url) { img.src = url; preview.style.display = 'block'; }
+            else { preview.style.display = 'none'; }
+        });
+    </script>
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

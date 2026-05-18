@@ -1,0 +1,195 @@
+@model LibraryManagementSystem.Models.ViewModels.ReportViewModel
+@{
+    ViewData["Title"] = "Library Reports";
+}
+
+<div class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-chart-bar"></i> Library Reports</h1>
+        <p>Comprehensive statistics and analytics</p>
+    </div>
+</div>
+
+<div class="container page-content">
+    <!-- Summary Cards -->
+    <div class="dashboard-stats">
+        <div class="dash-stat-card">
+            <div class="dash-stat-icon books"><i class="fas fa-book"></i></div>
+            <div class="dash-stat-info">
+                <span class="dash-stat-num">@Model.TotalBooks</span>
+                <span class="dash-stat-label">Total Books</span>
+            </div>
+        </div>
+        <div class="dash-stat-card">
+            <div class="dash-stat-icon members"><i class="fas fa-users"></i></div>
+            <div class="dash-stat-info">
+                <span class="dash-stat-num">@Model.TotalMembers</span>
+                <span class="dash-stat-label">Members</span>
+            </div>
+        </div>
+        <div class="dash-stat-card">
+            <div class="dash-stat-icon active"><i class="fas fa-sync-alt"></i></div>
+            <div class="dash-stat-info">
+                <span class="dash-stat-num">@Model.TotalBorrows</span>
+                <span class="dash-stat-label">Total Borrows</span>
+            </div>
+        </div>
+        <div class="dash-stat-card">
+            <div class="dash-stat-icon overdue"><i class="fas fa-exclamation-circle"></i></div>
+            <div class="dash-stat-info">
+                <span class="dash-stat-num">@Model.OverdueCount</span>
+                <span class="dash-stat-label">Overdue</span>
+            </div>
+        </div>
+        <div class="dash-stat-card">
+            <div class="dash-stat-icon fines"><i class="fas fa-check-circle"></i></div>
+            <div class="dash-stat-info">
+                <span class="dash-stat-num">$@Model.TotalFinesCollected.ToString("F2")</span>
+                <span class="dash-stat-label">Fines Collected</span>
+            </div>
+        </div>
+        <div class="dash-stat-card">
+            <div class="dash-stat-icon fines"><i class="fas fa-clock"></i></div>
+            <div class="dash-stat-info">
+                <span class="dash-stat-num">$@Model.PendingFines.ToString("F2")</span>
+                <span class="dash-stat-label">Pending Fines</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reports Grid -->
+    <div class="reports-grid">
+        <!-- Most Borrowed Books -->
+        <div class="report-card">
+            <h3><i class="fas fa-fire"></i> Most Borrowed Books</h3>
+            @if (Model.MostBorrowedBooks.Any())
+            {
+                <table class="data-table-sm">
+                    <thead>
+                        <tr><th>#</th><th>Title</th><th>Author</th><th>Borrows</th></tr>
+                    </thead>
+                    <tbody>
+                        @{ int rank = 1; }
+                        @foreach (var book in Model.MostBorrowedBooks)
+                        {
+                            <tr>
+                                <td><span class="rank-badge">@rank</span></td>
+                                <td>@book.Title</td>
+                                <td>@book.Author</td>
+                                <td><span class="count-badge">@book.BorrowCount</span></td>
+                            </tr>
+                            rank++;
+                        }
+                    </tbody>
+                </table>
+            }
+            else { <p class="no-data">No data available</p> }
+        </div>
+
+        <!-- Most Active Members -->
+        <div class="report-card">
+            <h3><i class="fas fa-trophy"></i> Most Active Members</h3>
+            @if (Model.MostActiveMembers.Any())
+            {
+                <table class="data-table-sm">
+                    <thead>
+                        <tr><th>#</th><th>Member</th><th>Borrows</th></tr>
+                    </thead>
+                    <tbody>
+                        @{ int mrank = 1; }
+                        @foreach (var member in Model.MostActiveMembers)
+                        {
+                            <tr>
+                                <td><span class="rank-badge">@mrank</span></td>
+                                <td>@member.MemberName<br /><small>@member.Email</small></td>
+                                <td><span class="count-badge">@member.BorrowCount</span></td>
+                            </tr>
+                            mrank++;
+                        }
+                    </tbody>
+                </table>
+            }
+            else { <p class="no-data">No data available</p> }
+        </div>
+
+        <!-- Genre Distribution -->
+        <div class="report-card">
+            <h3><i class="fas fa-tags"></i> Genre Distribution</h3>
+            @if (Model.GenreDistribution.Any())
+            {
+                var total = Model.GenreDistribution.Sum(g => g.Count);
+                @foreach (var genre in Model.GenreDistribution)
+                {
+                    var pct = total > 0 ? (genre.Count * 100 / total) : 0;
+                    <div class="genre-bar">
+                        <div class="genre-bar-label">@genre.Genre</div>
+                        <div class="genre-bar-track">
+                            <div class="genre-bar-fill" style="width:@pct%"></div>
+                        </div>
+                        <span class="genre-bar-count">@genre.Count</span>
+                    </div>
+                }
+            }
+            else { <p class="no-data">No borrow data available</p> }
+        </div>
+
+        <!-- Monthly Trends -->
+        <div class="report-card">
+            <h3><i class="fas fa-chart-line"></i> Monthly Borrowing Trends (Last 6 Months)</h3>
+            @if (Model.MonthlyTrends.Any())
+            {
+                var maxCount = Model.MonthlyTrends.Max(m => m.Count);
+                @foreach (var month in Model.MonthlyTrends)
+                {
+                    var height = maxCount > 0 ? (month.Count * 100 / maxCount) : 0;
+                    <div class="trend-bar">
+                        <div class="trend-bar-track">
+                            <div class="trend-bar-fill" style="height:@height%"></div>
+                        </div>
+                        <span class="trend-bar-label">@month.Month</span>
+                        <span class="trend-bar-count">@month.Count</span>
+                    </div>
+                }
+            }
+            else { <p class="no-data">No trend data available</p> }
+        </div>
+    </div>
+
+    <!-- Overdue Books -->
+    @if (Model.OverdueTransactions.Any())
+    {
+        <div class="report-card full-width">
+            <h3><i class="fas fa-exclamation-triangle"></i> Overdue Books (@Model.OverdueCount)</h3>
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Book</th>
+                            <th>Member</th>
+                            <th>Due Date</th>
+                            <th>Days Overdue</th>
+                            <th>Fine</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var t in Model.OverdueTransactions)
+                        {
+                            <tr class="row-overdue">
+                                <td>@t.Book?.Title</td>
+                                <td>@t.Member?.FullName<br /><small>@t.Member?.Email</small></td>
+                                <td class="text-danger">@t.DueDate.ToString("dd MMM yyyy")</td>
+                                <td class="text-danger"><strong>@t.DaysOverdue days</strong></td>
+                                <td class="text-danger">$@t.FineAmount.ToString("F2")</td>
+                                <td>
+                                    <a asp-controller="Borrow" asp-action="Return" asp-route-id="@t.Id" class="btn btn-primary btn-xs">
+                                        Process Return</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>

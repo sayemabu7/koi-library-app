@@ -1,0 +1,247 @@
+@model LibraryManagementSystem.Models.ViewModels.HomeViewModel
+@{
+    ViewData["Title"] = "Home";
+}
+
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+        <div class="hero-badge"><i class="fas fa-award"></i> Your Digital Library</div>
+        <h1 class="hero-title">Welcome to <span class="hero-highlight">KOI Library</span></h1>
+        <p class="hero-subtitle">Discover thousands of books, borrow online, and manage your reading journey — all in one place.</p>
+        <div class="hero-stats">
+            <div class="hero-stat">
+                <span class="hero-stat-num">@Model.TotalBooks</span>
+                <span class="hero-stat-label">Books</span>
+            </div>
+            <div class="hero-stat">
+                <span class="hero-stat-num">@Model.TotalMembers</span>
+                <span class="hero-stat-label">Members</span>
+            </div>
+            <div class="hero-stat">
+                <span class="hero-stat-num">@Model.ActiveBorrows</span>
+                <span class="hero-stat-label">Active Borrows</span>
+            </div>
+        </div>
+        <div class="hero-actions">
+            <a asp-controller="Books" asp-action="Index" class="btn btn-primary btn-lg">
+                <i class="fas fa-search"></i> Browse Collection</a>
+            @if (!(User.Identity?.IsAuthenticated ?? false))
+            {
+                <a asp-controller="Account" asp-action="Register" class="btn btn-outline btn-lg">
+                    <i class="fas fa-user-plus"></i> Join Free</a>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Library Info Banner -->
+@if (Model.LibraryInfo != null)
+{
+    <section class="info-banner">
+        <div class="container">
+            <div class="info-items">
+                <div class="info-item">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <div>
+                        <strong>Location</strong>
+                        <span>@Model.LibraryInfo.Location</span>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-clock"></i>
+                    <div>
+                        <strong>Hours</strong>
+                        <span>@Model.LibraryInfo.OperatingHours</span>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-envelope"></i>
+                    <div>
+                        <strong>Contact</strong>
+                        <span>@Model.LibraryInfo.ContactEmail</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+}
+
+<!-- Featured Books -->
+@if (Model.FeaturedBooks.Any())
+{
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title"><i class="fas fa-star"></i> Featured Books</h2>
+                <a asp-controller="Books" asp-action="Index" class="section-link">View All <i class="fas fa-arrow-right"></i></a>
+            </div>
+            <div class="books-grid">
+                @foreach (var book in Model.FeaturedBooks)
+                {
+                    <div class="book-card">
+                        <div class="book-cover">
+                            @if (!string.IsNullOrEmpty(book.CoverImageUrl))
+                            {
+                                <img src="@book.CoverImageUrl" alt="@book.Title" loading="lazy" />
+                            }
+                            else
+                            {
+                                <div class="book-cover-placeholder">
+                                    <i class="fas fa-book"></i>
+                                </div>
+                            }
+                            <div class="book-badges">
+                                <span class="badge badge-genre">@book.Genre</span>
+                                @if (book.IsAvailable)
+                                {
+                                    <span class="badge badge-available">Available</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-unavailable">Borrowed</span>
+                                }
+                            </div>
+                        </div>
+                        <div class="book-info">
+                            <h3 class="book-title">@book.Title</h3>
+                            <p class="book-author"><i class="fas fa-pen-nib"></i> @book.Author</p>
+                            @if (book.BookReviews.Any())
+                            {
+                                <div class="book-rating">
+                                    @for (int i = 1; i <= 5; i++)
+                                    {
+                                        <i class="fas fa-star @(i <= (int)book.AverageRating ? "star-filled" : "star-empty")"></i>
+                                    }
+                                    <span>(@book.BookReviews.Count reviews)</span>
+                                </div>
+                            }
+                            <a asp-controller="Books" asp-action="Details" asp-route-id="@book.Id" class="btn btn-primary btn-sm">
+                                View Details</a>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+<!-- Most Borrowed -->
+@if (Model.MostBorrowedBooks.Any())
+{
+    <section class="section section-alt">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title"><i class="fas fa-fire"></i> Most Popular</h2>
+            </div>
+            <div class="books-grid-compact">
+                @foreach (var book in Model.MostBorrowedBooks)
+                {
+                    <div class="book-card-compact">
+                        <div class="book-cover-sm">
+                            @if (!string.IsNullOrEmpty(book.CoverImageUrl))
+                            {
+                                <img src="@book.CoverImageUrl" alt="@book.Title" loading="lazy" />
+                            }
+                            else
+                            {
+                                <div class="book-cover-placeholder-sm"><i class="fas fa-book"></i></div>
+                            }
+                        </div>
+                        <div class="book-info-compact">
+                            <h4>@book.Title</h4>
+                            <p>@book.Author</p>
+                            <span class="borrow-count"><i class="fas fa-sync-alt"></i> @book.BorrowTransactions.Count borrows</span>
+                            <a asp-controller="Books" asp-action="Details" asp-route-id="@book.Id" class="btn btn-outline btn-xs">Details</a>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+<!-- Upcoming Author Visits Banner -->
+@if (Model.AuthorEvents.Any())
+{
+<section class="author-visits-section">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title"><i class="fas fa-microphone-alt"></i> Upcoming Author Visits</h2>
+            <p class="section-subtitle">Meet the authors behind your favourite books — register your seat today</p>
+        </div>
+        <div class="author-carousel-wrapper">
+            <div class="author-carousel" id="authorCarousel">
+                @foreach (var ev in Model.AuthorEvents)
+                {
+                    var dateParts = ev.EventDate.Split(' ');
+                    var day = dateParts.Length > 0 ? dateParts[0] : "";
+                    var month = dateParts.Length > 1 ? dateParts[1] : "";
+                    <div class="author-slide">
+                        <div class="author-card">
+                            <div class="author-card-date">
+                                <span class="date-day">@day</span>
+                                <span class="date-month">@month</span>
+                            </div>
+                            <div class="author-card-body">
+                                <span class="author-tag"><i class="fas @ev.TagIcon"></i> @ev.Tag</span>
+                                <h4>@ev.Title</h4>
+                                <p>@Html.Raw(ev.Description)</p>
+                                <div class="author-meta">
+                                    @if (!string.IsNullOrEmpty(ev.Location))
+                                    {
+                                        <span><i class="fas fa-map-marker-alt"></i> @ev.Location</span>
+                                    }
+                                    @if (!string.IsNullOrEmpty(ev.Time))
+                                    {
+                                        <span><i class="fas fa-clock"></i> @ev.Time</span>
+                                    }
+                                </div>
+                                <a asp-controller="AuthorVisit" asp-action="Register" asp-route-eventId="@ev.Id" class="btn btn-accent btn-sm author-register-btn">
+                                    <i class="fas fa-calendar-check"></i> Register Interest</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+            <button class="carousel-btn carousel-prev" id="carouselPrev" aria-label="Previous">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <button class="carousel-btn carousel-next" id="carouselNext" aria-label="Next">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+            <div class="carousel-dots" id="carouselDots">
+                @for (int i = 0; i < Model.AuthorEvents.Count; i++)
+                {
+                    <span class="dot @(i == 0 ? "active" : "")" data-idx="@i"></span>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+}
+
+<!-- CTA Section -->
+<section class="cta-section">
+    <div class="container">
+        <div class="cta-content">
+            <h2>Ready to Start Reading?</h2>
+            <p>Join our community of readers and explore our vast collection today.</p>
+            <div class="cta-actions">
+                <a asp-controller="Books" asp-action="Index" class="btn btn-primary btn-lg">
+                    <i class="fas fa-search"></i> Explore Books</a>
+                @if (!(User.Identity?.IsAuthenticated ?? false))
+                {
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-white btn-lg">
+                        <i class="fas fa-user-plus"></i> Create Account</a>
+                }
+                else if (!User.IsInRole("Admin"))
+                {
+                    <a asp-controller="Borrow" asp-action="History" class="btn btn-white btn-lg">
+                        <i class="fas fa-history"></i> My Borrows</a>
+                }
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,35 @@
+@model LibraryManagementSystem.Models.Book
+@{
+    ViewData["Title"] = "Delete Book";
+}
+
+<div class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-trash"></i> Delete Book</h1>
+    </div>
+</div>
+
+<div class="container page-content">
+    <div class="confirm-card danger">
+        <div class="confirm-icon"><i class="fas fa-exclamation-triangle"></i></div>
+        <h2>Confirm Deletion</h2>
+        <p>Are you sure you want to remove <strong>"@Model.Title"</strong> by <em>@Model.Author</em> from the collection? This action cannot be undone.</p>
+
+        <div class="book-summary-preview">
+            <strong>Genre:</strong> @Model.Genre &bull;
+            <strong>ISBN:</strong> @Model.ISBN &bull;
+            <strong>Copies:</strong> @Model.TotalCopies
+        </div>
+
+        <form asp-action="Delete" method="post" class="confirm-form">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+            <div class="confirm-actions">
+                <button type="submit" class="btn btn-danger">
+                    <i class="fas fa-trash"></i> Yes, Delete Book</button>
+                <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline">
+                    <i class="fas fa-times"></i> Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

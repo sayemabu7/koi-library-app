@@ -1,0 +1,71 @@
+@model LibraryManagementSystem.Models.BorrowingConfig
+@{
+    ViewData["Title"] = "Borrowing Configuration";
+}
+
+<div class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-cog"></i> Borrowing Configuration</h1>
+        <p>Set the rules for borrowing and returning books</p>
+    </div>
+</div>
+
+<div class="container page-content">
+    <div class="form-card">
+        <form asp-action="EditConfig" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="LibraryId" />
+            <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+            <div class="form-section">
+                <h3 class="form-section-title"><i class="fas fa-calendar-alt"></i> Loan Settings</h3>
+                <div class="form-row-two">
+                    <div class="form-group">
+                        <label asp-for="LoanDurationDays" class="form-label">Loan Duration (Days) *</label>
+                        <input asp-for="LoanDurationDays" class="form-control" type="number" min="1" max="365" />
+                        <span asp-validation-for="LoanDurationDays" class="field-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="RenewalLimit" class="form-label">Max Renewals Per Item *</label>
+                        <input asp-for="RenewalLimit" class="form-control" type="number" min="0" max="10" />
+                        <span asp-validation-for="RenewalLimit" class="field-error"></span>
+                    </div>
+                </div>
+
+                <div class="form-row-two">
+                    <div class="form-group">
+                        <label asp-for="MaxBorrowableItems" class="form-label">Max Items Per Member *</label>
+                        <input asp-for="MaxBorrowableItems" class="form-control" type="number" min="1" max="50" />
+                        <span asp-validation-for="MaxBorrowableItems" class="field-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="ReservationHoldDays" class="form-label">Reservation Hold (Days)</label>
+                        <input asp-for="ReservationHoldDays" class="form-control" type="number" min="1" max="30" />
+                        <span asp-validation-for="ReservationHoldDays" class="field-error"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3 class="form-section-title"><i class="fas fa-dollar-sign"></i> Fine Settings</h3>
+                <div class="form-group">
+                    <label asp-for="OverduePenaltyPerDay" class="form-label">Overdue Penalty Per Day ($) *</label>
+                    <input asp-for="OverduePenaltyPerDay" class="form-control" type="number" step="0.01" min="0" />
+                    <span asp-validation-for="OverduePenaltyPerDay" class="field-error"></span>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Save Configuration</button>
+                <a asp-action="Index" class="btn btn-outline">
+                    <i class="fas fa-times"></i> Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

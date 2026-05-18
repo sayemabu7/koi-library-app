@@ -1,0 +1,100 @@
+@model LibraryManagementSystem.Models.ViewModels.RegisterViewModel
+@{
+    ViewData["Title"] = "Register";
+}
+
+<div class="auth-page">
+    <div class="auth-card auth-card-wide">
+        <div class="auth-header">
+            <div class="auth-icon"><i class="fas fa-user-plus"></i></div>
+            <h2>Create Your Account</h2>
+            <p>Join KOI Library and start borrowing books today</p>
+        </div>
+
+        <form asp-action="Register" method="post" class="auth-form">
+            <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+            <div class="form-row-two">
+                <div class="form-group">
+                    <label asp-for="FirstName" class="form-label"><i class="fas fa-user"></i> First Name</label>
+                    <input asp-for="FirstName" class="form-control" placeholder="John" />
+                    <span asp-validation-for="FirstName" class="field-error"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="LastName" class="form-label"><i class="fas fa-user"></i> Last Name</label>
+                    <input asp-for="LastName" class="form-control" placeholder="Doe" />
+                    <span asp-validation-for="LastName" class="field-error"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Email" class="form-label"><i class="fas fa-envelope"></i> Email Address</label>
+                <input asp-for="Email" class="form-control" type="email" placeholder="john.doe@email.com" />
+                <span asp-validation-for="Email" class="field-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="PhoneNumber" class="form-label"><i class="fas fa-phone"></i> Phone Number <span class="optional">(optional)</span></label>
+                <input asp-for="PhoneNumber" class="form-control" placeholder="+61 4XX XXX XXX" />
+                <span asp-validation-for="PhoneNumber" class="field-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Address" class="form-label"><i class="fas fa-map-marker-alt"></i> Address <span class="optional">(optional)</span></label>
+                <input asp-for="Address" class="form-control" placeholder="11 York St, Sydney New South Wales 2000" />
+                <span asp-validation-for="Address" class="field-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Password" class="form-label"><i class="fas fa-lock"></i> Password</label>
+                <div class="input-with-toggle">
+                    <input asp-for="Password" class="form-control" type="password" placeholder="Min 8 chars with uppercase, digit &amp; symbol" id="passwordInput" />
+                    <button type="button" class="toggle-password" onclick="togglePassword('passwordInput', this)">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+                <span asp-validation-for="Password" class="field-error"></span>
+                <div class="password-hint">
+                    <i class="fas fa-info-circle"></i>
+                    Must contain: uppercase, lowercase, digit, and special character (min 8 chars)
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ConfirmPassword" class="form-label"><i class="fas fa-lock-open"></i> Confirm Password</label>
+                <div class="input-with-toggle">
+                    <input asp-for="ConfirmPassword" class="form-control" type="password" placeholder="Re-enter your password" id="confirmInput" />
+                    <button type="button" class="toggle-password" onclick="togglePassword('confirmInput', this)">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+                <span asp-validation-for="ConfirmPassword" class="field-error"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">
+                <i class="fas fa-user-check"></i> Create Account
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <p>Already have an account? <a asp-action="Login" asp-controller="Account">Sign in here</a></p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function togglePassword(id, btn) {
+            var input = document.getElementById(id);
+            var icon = btn.querySelector('i');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        }
+    </script>
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

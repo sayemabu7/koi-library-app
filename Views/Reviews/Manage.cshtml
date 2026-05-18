@@ -1,0 +1,79 @@
+@model IEnumerable<LibraryManagementSystem.Models.BookReview>
+@{
+    ViewData["Title"] = "Manage Reviews";
+}
+
+<div class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-star"></i> Manage Reviews</h1>
+        <p>Approve or remove member book reviews</p>
+    </div>
+</div>
+
+<div class="container page-content">
+    @if (!Model.Any())
+    {
+        <div class="empty-state">
+            <i class="fas fa-comment-slash"></i>
+            <h3>No reviews yet</h3>
+        </div>
+    }
+    else
+    {
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Book</th>
+                        <th>Member</th>
+                        <th>Rating</th>
+                        <th>Review</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var review in Model)
+                    {
+                        <tr>
+                            <td>
+                                <a asp-controller="Books" asp-action="Details" asp-route-id="@review.BookId">
+                                    @review.Book?.Title</a>
+                            </td>
+                            <td>@review.Member?.FullName</td>
+                            <td>
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    <i class="fas fa-star @(i <= review.Rating ? "star-filled" : "star-empty")"></i>
+                                }
+                            </td>
+                            <td class="review-excerpt">@(review.Comment.Length > 80 ? review.Comment.Substring(0, 80) + "..." : review.Comment)</td>
+                            <td>@review.ReviewDate.ToString("dd MMM yyyy")</td>
+                            <td>
+                                <span class="status-badge @(review.IsApproved ? "status-borrowed" : "status-cancelled")">
+                                    @(review.IsApproved ? "Approved" : "Hidden")
+                                </span>
+                            </td>
+                            <td class="action-cell">
+                                <form asp-action="ToggleApproval" method="post" style="display:inline;">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@review.Id" />
+                                    <button type="submit" class="btn btn-outline btn-xs">
+                                        @(review.IsApproved ? "Hide" : "Approve")</button>
+                                </form>
+                                <form asp-action="Delete" method="post" style="display:inline;"
+                                    onsubmit="return confirm('Delete this review?')">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@review.Id" />
+                                    <button type="submit" class="btn btn-danger btn-xs">
+                                        <i class="fas fa-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
